@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peta Lokasi KDKMP Kecamatan Pungging</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--green:#176b45;--bg:#f3f6f4;--ink:#17231c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:white;padding:16px 20px}
+h1{font-size:21px;margin:0 0 5px}header p{font-size:13px;margin:0;opacity:.92}
+.wrap{display:grid;grid-template-columns:350px 1fr;gap:12px;padding:12px}
+.panel{background:white;border-radius:12px;box-shadow:0 2px 10px #0001;overflow:hidden}
+.tools{padding:12px;border-bottom:1px solid #e7ece8}
+input{width:100%;padding:10px;border:1px solid #d5ded8;border-radius:8px;font-size:14px}
+#count{font-size:12px;color:#526158;margin-top:8px}
+#list{max-height:calc(100vh - 190px);overflow:auto}
+.item{padding:12px;border-bottom:1px solid #edf0ed}
+.item.active,.item:hover{background:#edf7f0}
+.item strong{display:block;font-size:14px;margin-bottom:5px}
+.meta{font-size:12px;color:#526158;line-height:1.55}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+a.action{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 10px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:700;line-height:1.15;text-align:center;border:1px solid transparent;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+a.action svg{width:16px;height:16px;flex:0 0 16px}
+a.action:hover{transform:translateY(-1px);box-shadow:0 4px 10px #0002;filter:brightness(.97)}
+a.action:active{transform:translateY(0)}
+a.action:focus-visible{outline:3px solid #f2bd42;outline-offset:2px}
+.maplink{background:#176b45;color:#fff;border-color:#176b45}.wa{background:#e9f8ef;color:#08783e;border-color:#bce8cc}
+.missing{font-size:11px;color:#9a5b00;margin-top:5px}
+.map-panel{position:relative}
+#map{height:calc(100vh - 100px);min-height:520px;border-radius:12px}
+#status{position:absolute;z-index:500;top:12px;left:60px;background:#fff;padding:8px 11px;border-radius:8px;box-shadow:0 1px 6px #0002;font-size:12px;max-width:75%}
+.leaflet-popup-content{line-height:1.5}.popup-title{font-weight:bold;font-size:14px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr;padding:9px}.map-panel{order:1}.list-panel{order:2}#map{height:55vh;min-height:380px}#list{max-height:45vh}}
+</style>
+</head>
+<body>
+<header>
+<h1>Peta Lokasi KDKMP Kecamatan Pungging</h1>
+<p>Titik berdasarkan kordinat lokasi gerai KDKMP</p>
+</header>
+<div class="wrap">
+<section class="panel list-panel">
+<div class="tools">
+<input id="search" type="search" placeholder="Cari desa atau nama manajer…">
+<div id="count">16 titik koordinat tersedia dari 16 lokasi</div>
+</div>
+<div id="list"></div>
+</section>
+<section class="map-panel">
+<div id="status">Memuat 16 titik koordinat…</div>
+<div id="map"></div>
+</section>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const locations = [
+{village:"Ngrame",lat:-7.4976564,lon:112.5629424,manager:"Syahrul",phone:"62895396107780",url:"https://maps.app.goo.gl/7h9GxPYKeSy8PXh97"},
+{village:"Pungging",lat:-7.5318557,lon:112.5737339,manager:"Mega",phone:"6281357804579",url:"https://maps.app.goo.gl/AVPiS8LVHnASZXjaA"},
+{village:"Randuharjo",lat:-7.5416932,lon:112.5834133,manager:"Yuwanda",phone:"6285816374269",url:"https://maps.app.goo.gl/WmQhU8Av1YKU7Nxk8?g_st=ic"},
+{village:"Kalipuro",lat:-7.5424530,lon:112.5706105,manager:"Laili",phone:"6281249724949",url:"https://maps.app.goo.gl/BkRtoowbgBLcDDrU8"},
+{village:"Sekargadung",lat:-7.5519827,lon:112.5715070,manager:"Febri",phone:"6281913215799",url:"https://maps.app.goo.gl/VwxcWwzmaYBjqpZb7?g_st=ac"},
+{village:"Mojorejo",lat:-7.5748470,lon:112.5530601,manager:"Athiyya",phone:"6281230925123",url:"https://maps.app.goo.gl/9WVrgEbNrdnmtN3E7"},
+{village:"Tempuran",lat:-7.5602110,lon:112.5566460,manager:"Tari",phone:"6289685507633",url:"https://maps.app.goo.gl/DUbA8JBwWakvHLkx7"},
+{village:"Banjartangul",lat:-7.5434823,lon:112.5587176,manager:"Amir",phone:"6285730634339",url:"https://maps.app.goo.gl/KNs8XVrN2yRdePB68?g_st=aw"},
+{village:"Jantilangkung",lat:-7.5522778,lon:112.5404167,manager:"Jeva",phone:"6281284528085",url:"https://maps.app.goo.gl/yEf6C3PGRB73rrPi9"},
+{village:"Tunggalpager",lat:-7.5191093,lon:112.5750559,manager:"Hakam",phone:"6281322500059",url:"https://maps.app.goo.gl/AM96CNW34GXqy3vj7?g_st=ic"},
+{village:"Jabontegal",lat:-7.5086840,lon:112.5826390,manager:"Tingal",phone:"6285855224241",url:"https://maps.app.goo.gl/SeZMG3vEmaXMaCfSA"},
+{village:"Balongmasin",lat:-7.5097463,lon:112.5907961,manager:"Anis",phone:"6282337560565",url:"https://maps.app.goo.gl/tFrJGd26nJnBjK7J7?g_st=aw"},
+{village:"Kedungmungal",lat:-7.4958670,lon:112.5834100,manager:"Deananda",phone:"62881026801954",url:"https://maps.app.goo.gl/edzxxSYjCjbyUYXs6?g_st=aw"},
+{village:"Watukenongo",lat:-7.4977070,lon:112.5707320,manager:"Aryo",phone:"6281233136480",url:"https://maps.app.goo.gl/RAhqCio47gWVaFbG6"},
+{village:"Bangun",lat:-7.4817341,lon:112.5633179,manager:"Imamah",phone:"6285856208406",url:"https://maps.app.goo.gl/1NS2Luk4cYfDwvLY8"},
+{village:"Lebaksono",lat:-7.5300710,lon:112.5680350,manager:"Fachrur Rohit",phone:"6282140035063",url:"https://maps.app.goo.gl/E1tVqJ8bimGPQgFS7?g_st=aw"}
+];
+locations.sort((a,b)=>a.village.localeCompare(b.village, "id"));
+const map=L.map('map');
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+const markers=new Map();
+const wa=n=>'https://wa.me/'+n;
+const list=document.getElementById('list');
+function render(q=''){
+ list.innerHTML='';
+ const filtered=locations.filter(x=>(x.village+' '+x.manager).toLowerCase().includes(q.toLowerCase()));
+ filtered.forEach(x=>{
+  const el=document.createElement('div');el.className='item';el.dataset.village=x.village;
+  const coords=x.lat===null?'':`<div class="meta">Koordinat: ${x.lat.toFixed(7)}, ${x.lon.toFixed(7)}</div>`;
+  el.innerHTML=`<strong>${x.village}</strong><div class="meta">Manajer: <b>${x.manager}</b><br>Kontak: ${x.phone}</div>${coords}${x.lat===null?'<div class="missing">Koordinat belum diberikan — pin belum dapat ditampilkan</div>':''}<div class="actions"><a class="action maplink" href="${x.url}" target="_blank" rel="noopener" aria-label="Buka lokasi ${x.village} di Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Buka Peta</span></a><a class="action wa" href="${wa(x.phone)}" target="_blank" rel="noopener" aria-label="Hubungi manajer ${x.village} melalui WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.3A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 9.2c.5 2 2.3 3.8 4.3 4.3l1.2-1.2 2 .9c.2.1.3.3.2.5-.3 1-1.2 1.6-2.2 1.5-3.7-.5-6.6-3.4-7.1-7.1-.1-1 .5-1.9 1.5-2.2.2-.1.4 0 .5.2l.9 2-1.3 1.1Z"/></svg><span>Hubungi Manajer</span></a></div>`;
+  el.addEventListener('click',e=>{if(e.target.closest('a'))return;const m=markers.get(x.village);if(m){map.flyTo(m.getLatLng(),16);m.openPopup();}});
+  list.appendChild(el);
+ });
+ document.getElementById('count').textContent=`${filtered.length} dari 16 lokasi · 16 titik koordinat tersedia`;
+}
+locations.forEach(x=>{
+ if(x.lat===null)return;
+ const m=L.marker([x.lat,x.lon]).addTo(map);
+ m.bindPopup(`<div class="popup-title">KDKMP ${x.village}</div>Manajer: ${x.manager}<br>Kontak: ${x.phone}<br><div style="display:grid;gap:7px;margin-top:10px"><a href="${x.url}" target="_blank" rel="noopener" style="display:block;padding:8px 10px;background:#176b45;color:white;text-decoration:none;border-radius:7px;text-align:center;font-weight:700">Buka Peta Google Maps</a><a href="${wa(x.phone)}" target="_blank" rel="noopener" style="display:block;padding:8px 10px;background:#e9f8ef;color:#08783e;text-decoration:none;border-radius:7px;text-align:center;font-weight:700">Hubungi Manajer via WhatsApp</a></div>`);
+ m.on('click',()=>{document.querySelectorAll('.item').forEach(el=>el.classList.toggle('active',el.dataset.village===x.village));});
+ markers.set(x.village,m);
+});
+const bounds=L.featureGroup([...markers.values()]).getBounds();
+map.fitBounds(bounds.pad(.12));
+document.getElementById('status').textContent='16 dari 16 titik tampil';
+document.getElementById('search').addEventListener('input',e=>render(e.target.value));
+render();
+</script>
+</body>
+</html>
