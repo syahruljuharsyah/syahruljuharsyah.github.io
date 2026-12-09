@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#155e52">
+<title>Gabungkan PDF Online</title>
+<style>
+:root{--green:#155e52;--accent:#20b981;--ink:#18312e;--muted:#71817e;--line:#dce7e4;--bg:#f1f6f4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(12px,3vw,30px);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.shell{width:min(100%,680px);margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 16px 50px #163b3518}
+header{background:var(--green);color:#fff;padding:26px clamp(18px,5vw,32px)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{width:52px;height:52px;display:grid;place-items:center;background:#ffffff20;border-radius:15px;font-size:27px;flex:0 0 auto}
+h1{font-size:clamp(21px,5vw,27px);line-height:1.2;margin:0 0 5px}
+header p{margin:0;color:#d9f3eb;font-size:13px;line-height:1.5}
+main{padding:clamp(18px,5vw,32px)}
+.section-label{font-size:14px;font-weight:750;margin:0 0 10px}
+.drop{border:2px dashed #b8d6ce;border-radius:16px;background:#f8fcfa;padding:28px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop.drag{border-color:var(--accent);background:#edfaf5}
+.drop-icon{font-size:34px;margin-bottom:8px}
+.drop strong{display:block;font-size:15px}
+.drop p{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+input[type=file]{display:none}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:7px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:21px 0 10px}
+.count{font-size:13px;font-weight:700}
+.small-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer}
+.small-btn:hover{border-color:var(--accent)}
+.file-list{display:flex;flex-direction:column;gap:9px}
+.file-item{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.handle{font-size:17px;color:#91a19c;cursor:grab;touch-action:none;user-select:none}
+.file-num{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:#edf6f2;color:#286c57;font-size:12px;font-weight:750}
+.pdf-icon{width:36px;height:40px;border-radius:7px;background:#feeceb;color:#c13c36;display:grid;place-items:center;font-weight:800;font-size:11px;flex:0 0 auto}
+.file-meta{min-width:0;flex:1}
+.file-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.file-size{font-size:11px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:4px;flex:0 0 auto}
+.icon-btn{width:32px;height:34px;border:0;border-radius:8px;background:#f3f7f5;color:#526660;font-size:17px;cursor:pointer}
+.icon-btn:disabled{opacity:.3;cursor:not-allowed}
+.icon-btn.remove{color:#b23c36}
+.primary,.download{display:block;width:100%;border:0;border-radius:12px;min-height:50px;margin-top:22px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:750;cursor:pointer;padding:13px 16px;text-align:center;text-decoration:none}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.primary:hover:not(:disabled),.download:hover{background:#159c6b}
+.progress-wrap{display:none;margin-top:18px}
+.progress-top{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.track{height:9px;background:#e8efec;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.status{font-size:13px;line-height:1.5;margin-top:12px;color:#a43b31;display:none;overflow-wrap:anywhere}
+.result{display:none;margin-top:22px;border:1px solid #cbe9db;background:#f4fbf7;border-radius:15px;padding:17px}
+.result h2{font-size:17px;margin:0 0 8px}
+.result p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.note{font-size:12px;color:#647773;line-height:1.6;background:#f3f7f5;padding:13px;border-radius:11px;margin-top:20px}
+footer{text-align:center;padding:0 18px 22px;color:#8a9995;font-size:11px}
+.file-item.dragging{opacity:.45}
+.file-item.over{border-color:var(--accent);background:#f2fbf7}
+@media(max-width:420px){body{padding:0;background:#fff}.shell{width:100%;min-height:100vh;border-radius:0;box-shadow:none}header{padding:calc(19px + env(safe-area-inset-top)) 18px 20px}main{padding:21px 17px}.drop{padding:24px 12px}footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.file-item{gap:7px;padding:9px}.handle{font-size:14px}.actions{gap:2px}.icon-btn{width:29px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand">
+  <div class="brand-icon">📚</div>
+  <div><h1>Gabungkan PDF Online</h1><p>Satukan beberapa file PDF menjadi satu dokumen.</p></div>
+ </div>
+</header>
+<main>
+ <p class="section-label">1. Pilih file PDF</p>
+ <div class="drop" id="drop">
+  <div class="drop-icon">☁️</div>
+  <strong>Ketuk untuk memilih beberapa PDF</strong>
+  <p>atau seret file ke area ini<br>Anda bisa memilih lebih dari satu file</p>
+ </div>
+ <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple>
+
+ <div class="toolbar">
+  <div class="count" id="count">Belum ada file dipilih</div>
+  <button class="small-btn" id="clearAll" type="button">Hapus semua</button>
+ </div>
+ <div class="file-list" id="fileList"></div>
+ <div class="hint">Urutan file dari atas ke bawah menjadi urutan halaman PDF gabungan. Gunakan tombol panah untuk mengatur urutan.</div>
+
+ <div style="margin-top:22px">
+  <label for="outputName" class="section-label">2. Nama file</label>
+  <input id="outputName" type="text" value="pdf-gabungan" maxlength="80" style="width:100%;min-height:47px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font:inherit;font-size:16px">
+ </div>
+ <button class="primary" id="merge" disabled>Gabungkan PDF</button>
+ <div class="progress-wrap" id="progressWrap">
+  <div class="progress-top"><span id="progressText">Menyiapkan...</span><span id="progressPct">0%</span></div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+ </div>
+ <div class="status" id="status" role="alert"></div>
+ <section class="result" id="result">
+  <h2>PDF berhasil digabungkan!</h2>
+  <p id="resultInfo"></p>
+  <a class="download" id="download" download="pdf-gabungan.pdf">⬇ Download PDF Gabungan</a>
+ </section>
+ <div class="note"><strong>Privasi:</strong> File diproses langsung di browser dan tidak dikirim ke server. Library PDF-lib dimuat dari CDN, sehingga koneksi internet diperlukan saat membuka halaman. File PDF yang diproteksi kata sandi mungkin tidak dapat digabungkan.</div>
+</main>
+<footer>Code by Syahrul Juharsyah, S.Kom</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const input=$('fileInput'),drop=$('drop'),listEl=$('fileList'),mergeBtn=$('merge');
+ let files=[],resultUrl=null,dragIndex=null;
+ const fmt=b=>b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+ function status(msg){$('status').textContent=msg;$('status').style.display='block'}
+ function clearResult(){ $('result').style.display='none'; if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=null} }
+ function render(){
+  listEl.innerHTML='';
+  $('count').textContent=files.length?`${files.length} file dipilih`:'Belum ada file dipilih';
+  mergeBtn.disabled=files.length<2;
+  files.forEach((f,i)=>{
+   const item=document.createElement('div');item.className='file-item';item.draggable=true;item.dataset.index=i;
+   const handle=document.createElement('span');handle.className='handle';handle.textContent='☰';handle.title='Seret untuk mengubah urutan';
+   const num=document.createElement('span');num.className='file-num';num.textContent=i+1;
+   const icon=document.createElement('span');icon.className='pdf-icon';icon.textContent='PDF';
+   const meta=document.createElement('div');meta.className='file-meta';
+   const name=document.createElement('div');name.className='file-name';name.textContent=f.name;
+   const size=document.createElement('div');size.className='file-size';size.textContent=fmt(f.size);
+   meta.append(name,size);
+   const actions=document.createElement('div');actions.className='actions';
+   const up=document.createElement('button');up.className='icon-btn';up.textContent='↑';up.title='Naikkan';up.disabled=i===0;up.onclick=()=>move(i,i-1);
+   const down=document.createElement('button');down.className='icon-btn';down.textContent='↓';down.title='Turunkan';down.disabled=i===files.length-1;down.onclick=()=>move(i,i+1);
+   const del=document.createElement('button');del.className='icon-btn remove';del.textContent='×';del.title='Hapus file';del.onclick=()=>{files.splice(i,1);clearResult();render()};
+   actions.append(up,down,del);item.append(handle,num,icon,meta,actions);
+   item.addEventListener('dragstart',e=>{dragIndex=i;item.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+   item.addEventListener('dragend',()=>{dragIndex=null;item.classList.remove('dragging');document.querySelectorAll('.file-item').forEach(x=>x.classList.remove('over'))});
+   item.addEventListener('dragover',e=>{e.preventDefault();item.classList.add('over')});
+   item.addEventListener('dragleave',()=>item.classList.remove('over'));
+   item.addEventListener('drop',e=>{e.preventDefault();item.classList.remove('over');if(dragIndex!==null&&dragIndex!==i)move(dragIndex,i)});
+   listEl.append(item);
+  });
+ }
+ function move(from,to){if(to<0||to>=files.length)return;const a=files.splice(from,1)[0];files.splice(to,0,a);clearResult();render()}
+ function addFiles(fileList){
+  const incoming=Array.from(fileList||[]);
+  const valid=incoming.filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));
+  if(valid.length!==incoming.length)status('Beberapa file dilewati karena bukan PDF.');
+  if(valid.length){files.push(...valid);clearResult();render()}
+ }
+ drop.addEventListener('click',()=>input.click());
+ input.addEventListener('change',()=>{addFiles(input.files);input.value=''});
+ ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+ ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+ drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+ $('clearAll').addEventListener('click',()=>{files=[];clearResult();$('status').style.display='none';render()});
+ function progress(p,label){$('progressWrap').style.display='block';$('bar').style.width=p+'%';$('progressPct').textContent=Math.round(p)+'%';$('progressText').textContent=label}
+ mergeBtn.addEventListener('click',async()=>{
+  if(files.length<2)return;
+  clearResult();$('status').style.display='none';
+  if(!window.PDFLib){status('Library PDF gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');return}
+  mergeBtn.disabled=true;
+  try{
+   const merged=await PDFLib.PDFDocument.create();
+   let totalPages=0;
+   for(let i=0;i<files.length;i++){
+    progress((i/files.length)*90,`Membaca file ${i+1} dari ${files.length}...`);
+    const bytes=await files[i].arrayBuffer();
+    const source=await PDFLib.PDFDocument.load(bytes);
+    const copied=await merged.copyPages(source,source.getPageIndices());
+    copied.forEach(page=>merged.addPage(page));
+    totalPages+=copied.length;
+   }
+   progress(94,'Menyimpan PDF gabungan...');
+   const output=await merged.save();
+   const blob=new Blob([output],{type:'application/pdf'});
+   resultUrl=URL.createObjectURL(blob);
+   let name=$('outputName').value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-')||'pdf-gabungan';
+   $('download').href=resultUrl;
+   $('download').download=name+'.pdf';
+   $('resultInfo').textContent=`${files.length} file berhasil disatukan menjadi ${totalPages} halaman. Ukuran hasil: ${fmt(blob.size)}.`;
+   $('result').style.display='block';
+   progress(100,'Selesai');
+  }catch(err){
+   console.error(err);
+   status('Gagal menggabungkan PDF. Pastikan file tidak rusak atau terkunci kata sandi, lalu coba lagi.');
+  }finally{mergeBtn.disabled=files.length<2}
+ });
+ render();
+})();
+</script>
+</body>
+</html>
