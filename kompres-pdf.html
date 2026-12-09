@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#155e52">
+<title>Kompres PDF Online</title>
+<style>
+:root{--green:#155e52;--accent:#20b981;--ink:#18312e;--muted:#71817e;--line:#dce7e4;--bg:#f1f6f4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(12px,3vw,30px);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.shell{width:min(100%,680px);margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 16px 50px #163b3518}
+header{background:var(--green);color:#fff;padding:26px clamp(18px,5vw,32px)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{width:52px;height:52px;display:grid;place-items:center;background:#ffffff20;border-radius:15px;font-size:27px;flex:0 0 auto}
+h1{font-size:clamp(21px,5vw,27px);line-height:1.2;margin:0 0 5px}
+header p{margin:0;color:#d9f3eb;font-size:13px;line-height:1.5}
+main{padding:clamp(18px,5vw,32px)}
+.section-label{font-size:14px;font-weight:750;margin:0 0 10px}
+.drop{border:2px dashed #b8d6ce;border-radius:16px;background:#f8fcfa;padding:28px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop.drag{border-color:var(--accent);background:#edfaf5}
+.drop-icon{font-size:34px;margin-bottom:8px}
+.drop strong{display:block;font-size:15px}
+.drop p{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+input[type=file]{display:none}
+.file-info{display:none;align-items:center;gap:12px;padding:13px;margin-top:12px;background:#f3f8f6;border:1px solid var(--line);border-radius:12px}
+.pdf-icon{width:40px;height:44px;border-radius:8px;background:#feeceb;color:#c13c36;display:grid;place-items:center;font-weight:800;font-size:12px;flex:0 0 auto}
+.file-meta{min-width:0;flex:1}
+.file-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.file-size{font-size:12px;color:var(--muted);margin-top:3px}
+.remove{border:0;background:transparent;color:#9b3b35;font-size:20px;padding:6px;cursor:pointer}
+.field{margin-top:22px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+input[type=number],select{width:100%;min-height:47px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:white;color:var(--ink);font:inherit;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #20b98120}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:7px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preset{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:12px;cursor:pointer;color:var(--ink)}
+.preset:hover{border-color:var(--accent);background:#f0fbf6}
+.primary,.download{width:100%;border:0;border-radius:12px;min-height:50px;margin-top:23px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:750;cursor:pointer;padding:13px 16px}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.primary:hover:not(:disabled),.download:hover{background:#159c6b}
+.progress-wrap{display:none;margin-top:18px}
+.progress-top{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.track{height:9px;background:#e8efec;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.status{font-size:13px;line-height:1.5;margin-top:12px;color:#a43b31;display:none;overflow-wrap:anywhere}
+.result{display:none;margin-top:22px;border:1px solid #cbe9db;background:#f4fbf7;border-radius:15px;padding:17px}
+.result h2{font-size:17px;margin:0 0 13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border:1px solid #e1eee7;border-radius:10px;padding:12px}
+.stat span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.stat strong{font-size:17px;overflow-wrap:anywhere}
+.saving{font-size:13px;font-weight:700;color:#147c52;margin-top:12px}
+.download{display:block;text-align:center;text-decoration:none;margin-top:15px}
+.note{font-size:12px;color:#647773;line-height:1.6;background:#f3f7f5;padding:13px;border-radius:11px;margin-top:20px}
+footer{text-align:center;padding:0 18px 22px;color:#8a9995;font-size:11px}
+@media(max-width:420px){body{padding:0;background:#fff}.shell{width:100%;min-height:100vh;border-radius:0;box-shadow:none}header{padding:calc(19px + env(safe-area-inset-top)) 18px 20px}main{padding:21px 17px}.drop{padding:24px 12px}footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand">
+  <div class="brand-icon">📄</div>
+  <div><h1>Kompres PDF Online</h1><p>Perkecil ukuran PDF langsung dari browser.</p></div>
+ </div>
+</header>
+<main>
+ <p class="section-label">1. Pilih file PDF</p>
+ <div class="drop" id="drop">
+  <div class="drop-icon">☁️</div>
+  <strong>Ketuk untuk memilih file PDF</strong>
+  <p>atau seret file ke area ini<br>Format PDF • File diproses di perangkat Anda</p>
+ </div>
+ <input id="fileInput" type="file" accept="application/pdf,.pdf">
+ <div class="file-info" id="fileInfo">
+  <div class="pdf-icon">PDF</div>
+  <div class="file-meta"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div>
+  <button class="remove" id="removeFile" aria-label="Hapus file">×</button>
+ </div>
+
+ <div class="field">
+  <label for="target">2. Target ukuran maksimal (KB)</label>
+  <input id="target" type="number" min="20" max="100000" step="10" value="500" inputmode="numeric">
+  <div class="presets">
+   <button class="preset" data-size="100">100 KB</button>
+   <button class="preset" data-size="200">200 KB</button>
+   <button class="preset" data-size="500">500 KB</button>
+   <button class="preset" data-size="1000">1 MB</button>
+  </div>
+  <div class="hint">Ukuran target adalah batas yang diupayakan, bukan jaminan untuk semua PDF.</div>
+ </div>
+
+ <div class="field">
+  <label for="quality">3. Kualitas kompresi gambar</label>
+  <select id="quality">
+   <option value="0.8">Seimbang — kualitas lebih baik</option>
+   <option value="0.65" selected>Disarankan — ukuran lebih kecil</option>
+   <option value="0.45">Tinggi — ukuran sekecil mungkin</option>
+  </select>
+  <div class="hint">Kompresi ini merender halaman PDF menjadi gambar. PDF hasil biasanya tidak lagi dapat dipilih atau dicari sebagai teks.</div>
+ </div>
+
+ <button class="primary" id="compress" disabled>Kompres PDF</button>
+ <div class="progress-wrap" id="progressWrap">
+  <div class="progress-top"><span id="progressText">Menyiapkan...</span><span id="progressPct">0%</span></div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+ </div>
+ <div class="status" id="status" role="alert"></div>
+
+ <section class="result" id="result">
+  <h2>Hasil kompresi</h2>
+  <div class="stats">
+   <div class="stat"><span>Ukuran awal</span><strong id="before">-</strong></div>
+   <div class="stat"><span>Ukuran hasil</span><strong id="after">-</strong></div>
+  </div>
+  <div class="saving" id="saving"></div>
+  <a class="download" id="download" download="hasil-kompres.pdf">⬇ Download PDF</a>
+ </section>
+ <div class="note"><strong>Privasi:</strong> File tidak dikirim ke server. Pemrosesan dilakukan di browser menggunakan PDF.js dan jsPDF dari CDN. Pastikan perangkat terhubung ke internet saat pertama kali menggunakan halaman ini.</div>
+</main>
+<footer>Code by Syahrul Juharsyah, S.Kom</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const input=$('fileInput'), drop=$('drop'), compressBtn=$('compress');
+ let selectedFile=null, outputUrl=null;
+ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+ const fmt = bytes => bytes < 1024*1024 ? (bytes/1024).toFixed(1)+' KB' : (bytes/1048576).toFixed(2)+' MB';
+ function showStatus(msg){$('status').textContent=msg;$('status').style.display='block'}
+ function clearResult(){
+  $('result').style.display='none';
+  if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}
+ }
+ function setFile(file){
+  clearResult();$('status').style.display='none';
+  if(!file)return;
+  if(file.type!=='application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){showStatus('File harus berformat PDF.');return}
+  selectedFile=file;
+  $('fileName').textContent=file.name;
+  $('fileSize').textContent=fmt(file.size);
+  $('fileInfo').style.display='flex';
+  compressBtn.disabled=false;
+ }
+ drop.addEventListener('click',()=>input.click());
+ input.addEventListener('change',()=>setFile(input.files[0]));
+ $('removeFile').addEventListener('click',()=>{
+  selectedFile=null;input.value='';$('fileInfo').style.display='none';compressBtn.disabled=true;clearResult();$('status').style.display='none';
+ });
+ ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+ ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+ drop.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+ document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{$('target').value=b.dataset.size}));
+
+ function progress(p,label){
+  $('progressWrap').style.display='block';$('bar').style.width=p+'%';$('progressPct').textContent=Math.round(p)+'%';$('progressText').textContent=label;
+ }
+ compressBtn.addEventListener('click',async()=>{
+  if(!selectedFile)return;
+  clearResult();$('status').style.display='none';
+  const targetKB=Number($('target').value), quality=Number($('quality').value);
+  if(!Number.isFinite(targetKB)||targetKB<20){showStatus('Masukkan target ukuran minimal 20 KB.');return}
+  if(!window.pdfjsLib||!window.jspdf){showStatus('Library kompresi gagal dimuat. Periksa internet lalu muat ulang halaman.');return}
+  compressBtn.disabled=true;progress(2,'Membaca PDF...');
+  try{
+   const bytes=await selectedFile.arrayBuffer();
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;
+   const {jsPDF}=window.jspdf;
+   let out=null;
+   const scale=1.35;
+   for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+    progress(5+((pageNo-1)/pdf.numPages)*85,`Memproses halaman ${pageNo} dari ${pdf.numPages}...`);
+    const page=await pdf.getPage(pageNo);
+    const viewport=page.getViewport({scale});
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{alpha:false});
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await page.render({canvasContext:ctx,viewport}).promise;
+    const image=canvas.toDataURL('image/jpeg',quality);
+    const w=viewport.width, h=viewport.height;
+    if(!out) out=new jsPDF({orientation:w>=h?'landscape':'portrait',unit:'pt',format:[w,h],compress:true});
+    else out.addPage([w,h],w>=h?'landscape':'portrait');
+    out.addImage(image,'JPEG',0,0,w,h,undefined,'FAST');
+    canvas.width=1;canvas.height=1;
+   }
+   progress(94,'Menyusun file PDF...');
+   const blob=out.output('blob');
+   outputUrl=URL.createObjectURL(blob);
+   $('before').textContent=fmt(selectedFile.size);
+   $('after').textContent=fmt(blob.size);
+   const diff=selectedFile.size ? (1-blob.size/selectedFile.size)*100 : 0;
+   $('saving').textContent=diff>=0?`Ukuran berkurang ${diff.toFixed(1)}%.`:`Ukuran bertambah ${Math.abs(diff).toFixed(1)}%; PDF ini sulit dikompres dengan metode ini.`;
+   $('download').href=outputUrl;
+   $('download').download=selectedFile.name.replace(/\.pdf$/i,'')+'-kompres.pdf';
+   $('result').style.display='block';
+   progress(100,'Selesai');
+   if(blob.size>targetKB*1024) showStatus(`Hasil belum mencapai target ${targetKB} KB. Coba kualitas gambar lebih rendah. Hasil tetap bisa diunduh.`);
+   else {$('status').style.display='none'}
+  }catch(err){
+   console.error(err);
+   showStatus('Gagal memproses PDF. File mungkin rusak, terenkripsi, atau terlalu besar untuk memori perangkat.');
+  }finally{compressBtn.disabled=!selectedFile}
+ });
+})();
+</script>
+</body>
+</html>
