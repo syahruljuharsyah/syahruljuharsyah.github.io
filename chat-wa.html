@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
+<title>Chat WhatsApp Tanpa Simpan Nomor</title>
+<style>
+:root{--green:#075e54;--light:#20bd67;--ink:#18312e;--muted:#71817e;--line:#dce7e4;--surface:#fff}
+*{box-sizing:border-box}
+html{min-height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;padding:clamp(10px,3vw,28px);display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#e8f5f1,#f4f7f8);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+.wrap{width:min(100%,500px);background:var(--surface);border-radius:clamp(14px,4vw,22px);overflow:hidden;box-shadow:0 14px 45px #163b3520}
+header{background:var(--green);color:#fff;padding:clamp(18px,5vw,26px)}
+.logo{display:flex;align-items:center;gap:13px;min-width:0}
+.logo-mark{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:#ffffff20;display:grid;place-items:center;font-size:26px}
+h1{font-size:clamp(19px,5vw,22px);line-height:1.2;margin:0 0 5px}
+header p{margin:0;color:#d9f3eb;font-size:13px;line-height:1.5}
+main{padding:clamp(17px,5vw,26px)}
+.field{margin:0 0 18px;min-width:0}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+input,select,textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:11px;padding:12px 13px;font:inherit;font-size:16px;line-height:1.35;outline:none;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:#159b77;box-shadow:0 0 0 3px #159b7718}
+.phone-row{display:grid;grid-template-columns:minmax(104px, .75fr) minmax(0,1.5fr);gap:9px}
+select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23566' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+textarea{resize:vertical;min-height:120px;line-height:1.5}
+.hint{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;padding:14px 16px;background:var(--light);color:#fff;font:inherit;font-size:16px;font-weight:750;cursor:pointer;touch-action:manipulation;transition:background .15s,transform .15s}
+button:hover{background:#18a958}
+button:active{transform:scale(.99)}
+button:focus-visible{outline:3px solid #159b7780;outline-offset:3px}
+.note{background:#f0f8f5;border-radius:10px;padding:12px 13px;font-size:12px;color:#47615b;line-height:1.55;margin-top:17px}
+.status{font-size:13px;color:#b42318;margin-top:12px;line-height:1.5;display:none;overflow-wrap:anywhere}
+footer{text-align:center;padding:0 18px 20px;font-size:11px;color:#82918e}
+@media(max-width:420px){
+ body{display:block;padding:0;background:#fff}
+ .wrap{width:100%;min-height:100vh;min-height:100svh;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+ header{padding:calc(17px + env(safe-area-inset-top)) 18px 19px}
+ main{padding:20px 18px;flex:1}
+ footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ .field{margin-bottom:17px}
+}
+@media(max-width:340px){
+ .phone-row{grid-template-columns:96px minmax(0,1fr);gap:7px}
+ input,select,textarea{padding-left:10px;padding-right:10px}
+ main{padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">✆</div>
+      <div>
+        <h1>Chat WhatsApp</h1>
+        <p>Kirim pesan tanpa perlu menyimpan nomor kontak.</p>
+      </div>
+    </div>
+  </header>
+  <main>
+    
+    <div class="field">
+      <label for="phone">Nomor WhatsApp</label>
+      <div class="phone-row">
+        <input id="dialCode" value="+62" aria-label="Kode negara" inputmode="tel" placeholder="+62">
+        <input id="phone" type="tel" inputmode="numeric" placeholder="81234567890" autocomplete="off">
+      </div>
+      <div class="hint">Masukkan nomor tanpa angka 0 di depan jika kode negara sudah dipilih. Anda juga bisa mengubah kode negara secara manual.</div>
+    </div>
+    <div class="field">
+      <label for="appChoice">Buka menggunakan</label>
+      <select id="appChoice">
+        <option value="com.whatsapp">WhatsApp Messenger (biasa)</option>
+        <option value="com.whatsapp.w4b">WhatsApp Business</option>
+      </select>
+      <div class="hint">Di Android, pilihan ini akan mencoba membuka aplikasi yang dipilih.</div>
+    </div>
+    <div class="field">
+      <label for="message">Teks pesan</label>
+      <textarea id="message" placeholder="Halo, saya ingin menghubungi Anda..."></textarea>
+    </div>
+    <button id="send">Kirim Chat ↗</button>
+    <div id="status" class="status" role="alert"></div>
+    <div class="note">Privasi: nomor dan pesan hanya diproses di browser ini. Halaman ini tidak menyimpan data.</div>
+  </main>
+  <footer>Code by Syahrul Juharsyah, S.Kom</footer>
+</div>
+<script>
+const countryData = [
+["Afghanistan","+93"],["Afrika Selatan","+27"],["Albania","+355"],["Aljazair","+213"],["Amerika Serikat","+1"],["Andorra","+376"],["Angola","+244"],["Anguilla","+1"],["Antigua dan Barbuda","+1"],["Arab Saudi","+966"],["Argentina","+54"],["Armenia","+374"],["Aruba","+297"],["Australia","+61"],["Austria","+43"],["Azerbaijan","+994"],
+["Bahama","+1"],["Bahrain","+973"],["Bangladesh","+880"],["Barbados","+1"],["Belanda","+31"],["Belarus","+375"],["Belgia","+32"],["Belize","+501"],["Benin","+229"],["Bermuda","+1"],["Bhutan","+975"],["Bolivia","+591"],["Bosnia dan Herzegovina","+387"],["Botswana","+267"],["Brasil","+55"],["Brunei Darussalam","+673"],["Bulgaria","+359"],["Burkina Faso","+226"],["Burundi","+257"],
+["Kamboja","+855"],["Kamerun","+237"],["Kanada","+1"],["Chili","+56"],["China","+86"],["Kolombia","+57"],["Kosta Rika","+506"],["Kroasia","+385"],["Kuba","+53"],["Siprus","+357"],["Ceko","+420"],
+["Denmark","+45"],["Djibouti","+253"],["Dominika","+1"],["Republik Dominika","+1"],
+["Ekuador","+593"],["Mesir","+20"],["El Salvador","+503"],["Estonia","+372"],["Etiopia","+251"],
+["Fiji","+679"],["Finlandia","+358"],["Prancis","+33"],
+["Gabon","+241"],["Gambia","+220"],["Georgia","+995"],["Jerman","+49"],["Ghana","+233"],["Gibraltar","+350"],["Yunani","+30"],["Greenland","+299"],["Guatemala","+502"],["Guinea","+224"],["Guyana","+592"],
+["Haiti","+509"],["Honduras","+504"],["Hong Kong","+852"],["Hungaria","+36"],
+["Islandia","+354"],["India","+91"],["Indonesia","+62"],["Iran","+98"],["Irak","+964"],["Irlandia","+353"],["Israel","+972"],["Italia","+39"],
+["Jamaika","+1"],["Jepang","+81"],["Yordania","+962"],
+["Kazakhstan","+7"],["Kenya","+254"],["Kuwait","+965"],["Kirgizstan","+996"],
+["Laos","+856"],["Latvia","+371"],["Lebanon","+961"],["Lesotho","+266"],["Liberia","+231"],["Libya","+218"],["Liechtenstein","+423"],["Lituania","+370"],["Luksemburg","+352"],
+["Makau","+853"],["Madagaskar","+261"],["Malawi","+265"],["Malaysia","+60"],["Maladewa","+960"],["Mali","+223"],["Malta","+356"],["Mauritius","+230"],["Meksiko","+52"],["Monako","+377"],["Mongolia","+976"],["Maroko","+212"],["Mozambik","+258"],["Myanmar","+95"],
+["Namibia","+264"],["Nepal","+977"],["Selandia Baru","+64"],["Nikaragua","+505"],["Niger","+227"],["Nigeria","+234"],["Korea Utara","+850"],["Makedonia Utara","+389"],["Norwegia","+47"],
+["Oman","+968"],
+["Pakistan","+92"],["Palestina","+970"],["Panama","+507"],["Papua Nugini","+675"],["Paraguay","+595"],["Peru","+51"],["Filipina","+63"],["Polandia","+48"],["Portugal","+351"],["Puerto Riko","+1"],
+["Qatar","+974"],
+["Rumania","+40"],["Rusia","+7"],["Rwanda","+250"],
+["Samoa","+685"],["San Marino","+378"],["Senegal","+221"],["Serbia","+381"],["Seychelles","+248"],["Singapura","+65"],["Slovakia","+421"],["Slovenia","+386"],["Somalia","+252"],["Korea Selatan","+82"],["Spanyol","+34"],["Sri Lanka","+94"],["Sudan","+249"],["Suriname","+597"],["Swedia","+46"],["Swiss","+41"],["Suriah","+963"],
+["Taiwan","+886"],["Tajikistan","+992"],["Tanzania","+255"],["Thailand","+66"],["Timor-Leste","+670"],["Togo","+228"],["Tonga","+676"],["Trinidad dan Tobago","+1"],["Tunisia","+216"],["Turki","+90"],["Turkmenistan","+993"],
+["Uganda","+256"],["Ukraina","+380"],["Uni Emirat Arab","+971"],["Britania Raya","+44"],["Uruguay","+598"],["Uzbekistan","+998"],
+["Vanuatu","+678"],["Venezuela","+58"],["Vietnam","+84"],
+["Yaman","+967"],
+["Zambia","+260"],["Zimbabwe","+263"]
+];
+const datalist = document.getElementById('countries');
+countryData.forEach(([name,code])=>{
+  const option=document.createElement('option');
+  option.value=`${name} (${code})`;
+  datalist.appendChild(option);
+});
+const search=document.getElementById('countrySearch');
+const dial=document.getElementById('dialCode');
+search.addEventListener('change',()=>{
+  const match=search.value.match(/\((\+\d+)\)$/);
+  if(match) dial.value=match[1];
+});
+search.addEventListener('input',()=>{
+  const match=search.value.match(/\((\+\d+)\)$/);
+  if(match) dial.value=match[1];
+});
+document.getElementById('send').addEventListener('click',()=>{
+  const code=dial.value.trim().replace(/[^\d+]/g,'');
+  let number=document.getElementById('phone').value.replace(/\D/g,'');
+  const message=document.getElementById('message').value;
+  const status=document.getElementById('status');
+  status.style.display='none';
+  if(!/^\+\d{1,4}$/.test(code)){
+    status.textContent='Masukkan kode negara yang valid, misalnya +62.';
+    status.style.display='block'; dial.focus(); return;
+  }
+  if(number.startsWith('0')) number=number.replace(/^0+/,'');
+  if(number.length<5 || number.length>15){
+    status.textContent='Periksa nomor telepon. Masukkan 5–15 digit nomor.';
+    status.style.display='block'; document.getElementById('phone').focus(); return;
+  }
+  const fullNumber=code.slice(1)+number;
+  const query = `phone=${fullNumber}${message.trim() ? '&text='+encodeURIComponent(message) : ''}`;
+  const webUrl = `https://wa.me/${fullNumber}${message.trim() ? '?text='+encodeURIComponent(message) : ''}`;
+  const appPackage = document.getElementById('appChoice').value;
+
+  // Android dapat diarahkan langsung ke paket WhatsApp yang dipilih.
+  // Pada iOS/desktop, gunakan tautan resmi WhatsApp sebagai fallback.
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid) {
+    const intentUrl = `intent://send?${query}#Intent;scheme=whatsapp;package=${appPackage};S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+    window.location.href = intentUrl;
+  } else {
+    window.open(webUrl, '_blank', 'noopener,noreferrer');
+    if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      status.textContent = 'Pilihan aplikasi langsung tersedia di Android. Pada perangkat ini, WhatsApp akan dibuka melalui tautan web.';
+      status.style.color = '#47615b';
+      status.style.display = 'block';
+    }
+  }
+});
+</script>
+</body>
+</html>
